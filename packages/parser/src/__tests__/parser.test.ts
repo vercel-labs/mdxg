@@ -192,6 +192,26 @@ describe("parseMarkdown", () => {
     expect(pages[0].html).toContain("katex");
   });
 
+  it("does not treat two dollar amounts on one line as inline math", () => {
+    const md = "# Costs\nThe wall costs $5 million and avoids $7 million in losses.";
+    const pages = parseMarkdown(md);
+    expect(pages[0].html).not.toContain("katex");
+    expect(pages[0].html).toContain("$5 million");
+  });
+
+  it("does not treat a dollar range as inline math", () => {
+    const md = "# Costs\nBudget: $40k-$90k per site.";
+    const pages = parseMarkdown(md);
+    expect(pages[0].html).not.toContain("katex");
+  });
+
+  it("still renders inline math that sits next to a dollar amount", () => {
+    const md = "# Costs\nAt $5 per unit the total is $5n$ dollars.";
+    const pages = parseMarkdown(md);
+    expect(pages[0].html).toContain("katex");
+    expect(pages[0].html).toContain("$5 per unit");
+  });
+
   it("renders mermaid code blocks as special div", () => {
     const md = "# Diagrams\n```mermaid\ngraph TD\n  A-->B\n```";
     const pages = parseMarkdown(md);
