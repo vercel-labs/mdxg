@@ -177,7 +177,10 @@ function createMarkedInstance(options: ParseOptions): Marked {
           return src.indexOf("$");
         },
         tokenizer(src: string) {
-          const match = src.match(/^\$([^\$\n]+?)\$/);
+          // Pandoc's rule, so prose like "$5 million ... $7 million" stays text:
+          // no whitespace right after the opening $, none right before the
+          // closing $, and the closing $ is not followed by a digit.
+          const match = src.match(/^\$([^\s\$](?:[^\$\n]*[^\s\$])?)\$(?!\d)/);
           if (match) {
             return { type: "math-inline", raw: match[0], text: match[1].trim() };
           }
